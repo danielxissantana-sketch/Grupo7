@@ -6,9 +6,9 @@ Projeto desenvolvido para a disciplina **Projetos de IA na Programação**, com 
 
 ## Integrantes — Grupo 7
 
-* **Daniel Cosme de Santana** - RA 2410004 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (Backend e Infraestrutura)
-* **Giovana de Jesus Oliveira** - RA 2402906 - Projeto integrador - EAD_PROINT_100.DD-ADS-PI-10-74.2026.74 (IA e Avaliação; co-responsável por Dados e Qualidade)
-* **Rodrigo Forcinito Cruz** - RA 2522857 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (Produto e Interface; co-responsável por Dados e Qualidade)
+* **Daniel Cosme de Santana** - RA 2410004 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (Backend; Produto; Interface; IA e Infraestrutura)
+* **Giovana de Jesus Oliveira** - RA 2402906 - Projeto integrador - EAD_PROINT_100.DD-ADS-PI-10-74.2026.74 (Avaliação; co-responsável por Dados e Qualidade)
+* **Rodrigo Forcinito Cruz** - RA 2522857 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (co-responsável por Dados e Qualidade)
 
 ---
 
