@@ -7,7 +7,7 @@ Este índice conecta os requisitos do projeto e as afirmações do trabalho de p
 - **O que demonstra:** Inicialização do ambiente via `docker-compose up`, abertura do painel web, execução dos agentes (Planejador, Programador, Testador e Revisor), pausa e retomada *Human-in-the-Loop* e geração automática de Pull Request no GitHub.
 
 ## 2. Integração Contínua (GitHub Actions — Tag `v1.0`)
-- **Link da Execução Verde:** `https://github.com/danielxissantana-sketch/Grupo7/actions` *(atualizar com o link direto da execução da tag `v1.0`)*
+- **Link da Execução Verde:** `https://github.com/danielxissantana-sketch/Grupo7/actions/runs/46796504721`
 - **Captura de Tela:** `evidencias/05_github_actions_v1.png`
 
 ## 3. Tabela de Rastreabilidade (Afirmação x Evidência)
