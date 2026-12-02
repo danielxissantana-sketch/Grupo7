@@ -1,4 +1,4 @@
-# Tema 7 — Faça Ticket ao Pull Request: Orquestrador Multi-Agente de Engenharia de Software
+# Tema 7 — Do Ticket ao Pull Request: Orquestrador Multi-Agente de Engenharia de Software
 
 Projeto desenvolvido para a disciplina **Projetos de IA na Programação**, com o objetivo de automatizar o ciclo de resolução de *issues* do GitHub até a abertura de *Pull Requests* validados por testes, utilizando arquitetura multi-agente com limites explícitos de execução e intervenção humana (*Human-in-the-Loop*).
 
@@ -6,9 +6,9 @@ Projeto desenvolvido para a disciplina **Projetos de IA na Programação**, com 
 
 ## Integrantes — Grupo 7
 
-* **Daniel Cosme de Santana** - RA 2410004 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (Backend; Produto; Interface; IA e Infraestrutura)
-* **Giovana de Jesus Oliveira** - RA 2402906 - Projeto integrador - EAD_PROINT_100.DD-ADS-PI-10-74.2026.74 (Avaliação; co-responsável por Dados e Qualidade)
-* **Rodrigo Forcinito Cruz** - RA 2522857 - Projeto integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (co-responsável por Dados e Qualidade)
+* **Daniel Cosme de Santana** - RA 2410004 - Projeto Integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (Backend; Produto; Interface; IA e Infraestrutura)
+* **Giovana de Jesus Oliveira** - RA 2402906 - Projeto Integrador - EAD_PROINT_100.DD-ADS-PI-10-74.2026.74 (Avaliação; co-responsável por Dados e Qualidade)
+* **Rodrigo Forcinito Cruz** - RA 2522857 - Projeto Integrador - EAD_PROINT_100.DD-BD-PI-10-74.2026.74 (co-responsável por Dados, Qualidade e Documentação ABNT)
 
 ---
 
@@ -16,11 +16,11 @@ Projeto desenvolvido para a disciplina **Projetos de IA na Programação**, com 
 
 Agentes autônomos de engenharia de software frequentemente falham por três motivos principais: não sabem quando parar para pedir esclarecimentos humanos, entram em loops infinitos de correção consumindo excesso de tokens e abrem *Pull Requests* sem validação real de testes.
 
-**Solução implementada:** Um grafo multi-agente orquestrado via **LangGraph** integrado a modelos locais (**Ollama / `llama3.2`**), com:
+**Solução implementada:** Um grafo multi-agente orquestrado via **LangGraph** integrado a modelos locais (**Ollama / `llama3.2`**) a custo zero, com:
 * Orçamento explícito de execução (**Max Passos** e **Max Tokens**).
 * Pausa automática para esclarecimento humano quando a *issue* possui ambiguidade ou falta de especificações.
 * Execução automatizada de testes com `pytest` antes da abertura do *Pull Request*.
-* Painel web em tempo real e exportação automática de métricas para avaliação das rubricas.
+* Painel web em tempo real e exportação automática de métricas comparativas (multi-agente vs. *baseline* de chamada única) para avaliação das rubricas.
 
 ---
 
@@ -46,10 +46,9 @@ O sistema é executado em ambiente containerizado (**Docker**) e coordena quatro
   * Indicador visual direto de aprovação nos testes (**Passou no pytest?: Sim / Não**).
   * Contabilização de **Tokens Usados** e cronômetro de **Tempo (segundos)** de resolução.
   * Diagnóstico categorizado de falhas (`GitHubError`, `OllamaError`, `TestFailure`, `LimitExceeded`, `ReviewerGitHubError`).
-* **Relatórios Automáticos de Evidências (`eval/`):**
-  * Ao final de cada execução (sucesso ou falha), o sistema grava e atualiza automaticamente:
-    * `eval/relatorio_execucoes.csv`: planilha estruturada compatível com Excel.
-    * `eval/RELATORIO_METRICAS.md`: relatório consolidado com taxa de resolução (`%`), consumo médio de tokens e tempo médio por *issue*.
+* **Relatórios Automáticos e Comparação com Baseline (`eval/`):**
+  * Registro automático de todas as execuções do orquestrador em `eval/relatorio_execucoes.csv` e consolidação em `eval/RELATORIO_METRICAS.md`.
+  * Execução paralela de *baseline* com chamada única ao `llama3.2` (`eval/baseline_eval.py`) e geração da tabela comparativa (`eval/tabela2.md` e `eval/tabela2.csv`).
 
 ---
 
@@ -57,54 +56,47 @@ O sistema é executado em ambiente containerizado (**Docker**) e coordena quatro
 
 ```text
 Grupo7/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # Pipeline de integração contínua (pytest automático)
 ├── backend/
 │   ├── agents/
-│   │   ├── graph.py              # Definição do grafo LangGraph e transições condicionais
-│   │   ├── nodes.py              # Lógica dos 4 agentes e gerador automático de relatórios
-│   │   └── state.py              # Tipagem do estado compartilhado (AgentState)
+│   │   ├── graph.py                # Definição do grafo LangGraph e transições condicionais
+│   │   ├── nodes.py                # Lógica dos 4 agentes e gerador automático de relatórios
+│   │   └── state.py                # Tipagem do estado compartilhado (AgentState)
 │   ├── metrics/
-│   │   └── error_classifier.py   # Classificação e diagnóstico amigável de falhas
+│   │   └── error_classifier.py     # Classificação e diagnóstico amigável de falhas
 │   ├── tools/
-│   │   ├── github_client.py      # Integração com GitHub API (issues, branches, commits e PRs)
-│   │   └── workspace_tools.py    # Leitura e manipulação segura de arquivos no workspace
-│   ├── main.py                   # API FastAPI, endpoints /run, /resume, /metrics e /stream
-│   └── requirements.txt          # Dependências Python do backend
+│   │   ├── github_client.py        # Integração com GitHub API (issues, branches, commits e PRs)
+│   │   └── workspace_tools.py      # Leitura e manipulação segura de arquivos no workspace
+│   ├── main.py                     # API FastAPI, endpoints /run, /resume, /metrics e /stream
+│   └── requirements.txt            # Dependências Python do backend
 ├── frontend/
-│   └── index.html                # Interface web do painel de controle e monitoramento
+│   └── index.html                  # Interface web do painel de controle e monitoramento
+├── docs/
+│   ├── DOCUMENTACAO_TECNICA.md     # Documentação técnica completa (arquitetura, ADRs, API, LGPD)
+│   └── trabalho_pesquisa_grupo7.pdf # Trabalho de pesquisa em formato ABNT (12 a 20 páginas)
 ├── eval/
-│   ├── relatorio_execucoes.csv   # Registro tabular automático das execuções
-│   ├── RELATORIO_METRICAS.md     # Resumo consolidado de métricas para avaliação
-│   └── run_eval.py               # Script auxiliar de avaliação
-├── resolucoes/                   # Documentação das soluções geradas por issue/PR
-├── src/                          # Código-fonte da aplicação alvo e testes
-├── .env.example                  # Modelo de variáveis de ambiente necessárias
-├── .gitignore                    # Proteção contra versionamento de segredos (.env) e cache
-├── Dockerfile                    # Imagem Python 3.11 com Git e dependências do orquestrador
-└── docker-compose.yml            # Orquestração do container e volumes locais
-```
-
----
-
-## Como Executar Localmente
-
-### Pré-requisitos
-* **Docker Desktop** instalado e em execução.
-* **Ollama** instalado localmente com o modelo `llama3.2` baixado (`ollama pull llama3.2`).
-* **Personal Access Token (PAT)** do GitHub com permissão de leitura e escrita em *Contents*, *Issues* e *Pull requests*.
-
-### Passo a Passo
-1. Na raiz do projeto, crie um arquivo `.env` baseado no `.env.example` contendo suas credenciais locais (este arquivo é ignorado pelo Git):
-   ```env
-   GITHUB_TOKEN=seu_token_do_github_aqui
-   GITHUB_REPO=danielxissantana-sketch/Grupo7
-   OLLAMA_BASE_URL=[http://host.docker.internal:11434](http://host.docker.internal:11434)
-   OLLAMA_MODEL=llama3.2
-   MAX_STEPS=30
-   MAX_TOKENS=150000
-   ```
-2. No terminal (PowerShell), dentro da pasta do repositório, inicie o container:
-   ```bash
-   docker-compose up --build
-   ```
-3. Acesse o painel de controle no navegador em **`http://localhost:8000`**, informe o número da *issue* aberta no GitHub, defina a branch base (`main`) e clique em **Iniciar Execução**.
-4. Após a criação do *Pull Request*, revise e confirme o *merge* no GitHub e consulte os indicadores atualizados em `eval/RELATORIO_METRICAS.md`.
+│   ├── relatorio_execucoes.csv     # Dados brutos das execuções do sistema multi-agente
+│   ├── RELATORIO_METRICAS.md       # Resumo consolidado de métricas e análise de falhas
+│   ├── run_eval.py                 # Script para regenerar as métricas do multi-agente
+│   ├── baseline_eval.py            # Script de execução do baseline (chamada única ao Ollama)
+│   ├── baseline_execucoes.csv      # Dados brutos das execuções do baseline
+│   ├── consolidar_tabela2.py       # Script que gera a Tabela 2 comparativa
+│   ├── tabela2.md                  # Tabela comparativa (multi-agente vs. baseline)
+│   └── tabela2.csv                 # Dados consolidados da Tabela 2
+├── evidencias/
+│   ├── README.md                   # Índice rastreável ligando afirmações do artigo às evidências
+│   ├── demo_orquestrador_grupo7.mp4 # Vídeo de demonstração em tela inteira (3 a 5 minutos)
+│   ├── execucao_completa.log       # Logs completos com data, hora e decisões dos 4 agentes
+│   └── 01..05_*.png                # Capturas de tela (painel, pausa humana, PR, limites e CI verde)
+├── resolucoes/                     # Planos técnicos gerados automaticamente por issue/PR
+├── src/                            # Código-fonte da aplicação alvo
+├── tests/
+│   └── test_orquestrador.py        # Suíte de testes automatizados executada pelo pytest
+├── PROMPTS.md                      # Registro das 10+ interações de IA na engenharia do projeto
+├── LICENSE                         # Licença do projeto
+├── .env.example                    # Modelo de variáveis de ambiente necessárias (sem chaves)
+├── .gitignore                      # Proteção contra versionamento de segredos (.env) e cache
+├── Dockerfile                      # Imagem Python 3.11 com Git e dependências do orquestrador
+└── docker-compose.yml              # Orquestração do container e volumes locais
